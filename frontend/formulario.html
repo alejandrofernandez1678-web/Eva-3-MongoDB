@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 
 <head>
     <meta charset="UTF-8">
@@ -32,6 +32,7 @@
             <ul class="navbar-nav">
                 <li class="nav-item"><a href="./inicio.html" class="nav-link">Inicio</a></li>
                 <li class="nav-item"><a href="./formulario.html" class="nav-link">Formulario de Registro</a></li>
+                <li class="nav-item"><a href="./pedidos.html" class="nav-link">Pedidos</a></li>
             </ul>
         </div>
     </nav>
@@ -50,8 +51,8 @@
                             onchange="validarCampo(this)">
                     </div>
                     <div class="col">
-                        <label for="inputEmail" class="form-label">Correo Electrónico:</label>
-                        <input type="email" name="email" id="inputEmail" class="form-control"
+                        <label for="inputCorreo" class="form-label">Correo Electrónico:</label>
+                        <input type="email" name="correo" id="inputCorreo" class="form-control"
                             onchange="validarEmail(this)">
                     </div>
                 </div>
@@ -103,7 +104,7 @@
                     
                     <div class="col">
                         <label for="selectPais" class="form-label">Seleccione su País:</label>
-                        <select name="nacionalidad" id="selectPais" class="form-select" onchange="validarCampo(this)">
+                        <select name="nacionalidad" id="selectPais" class="form-select" onchange="manejarCambioPais(this)">
                             <option value="" selected>Seleccione un país</option>
                         </select>
                     </div>

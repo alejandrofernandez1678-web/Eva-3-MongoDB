@@ -1,11 +1,23 @@
 window.onload = function () {
     obtenerPaises();
     obtenerComunas();
+
+    // Restringir la fecha máxima al día actual
+    const fechaNac = document.getElementById('inputFechaNac');
+    const hoy = new Date();
+    const dia = String(hoy.getDate()).padStart(2, '0');
+    const mes = String(hoy.getMonth() + 1).padStart(2, '0');
+    const anio = hoy.getFullYear();
+    fechaNac.max = `${anio}-${mes}-${dia}`;
+    
+    // Deshabilitar comunas por defecto
+    const selectComuna = document.getElementById('selectComuna');
+    selectComuna.disabled = true;
 };
 
 function validarFormulario() {
     let nombre = document.getElementById('inputNombre');
-    let email = document.getElementById('inputEmail');
+    let correo = document.getElementById('inputCorreo');
     let rut = document.getElementById('inputRut');
     let telefono = document.getElementById('inputTelefono');
     let contrasena = document.getElementById('inputContrasena');
@@ -21,7 +33,7 @@ function validarFormulario() {
         formularioValido = false;
     }
 
-    if (!validarEmail(email)) {
+    if (!validarEmail(correo)) {
         formularioValido = false;
     }
 
@@ -29,8 +41,11 @@ function validarFormulario() {
         formularioValido = false;
     }
 
-    if (!validarCampo(telefono)) {
-        formularioValido = false
+    if (telefono.value !== '' && !validarCampo(telefono)) {
+        formularioValido = false;
+    } else if (telefono.value === '') {
+        telefono.classList.remove('is-invalid', 'alerta');
+        telefono.classList.add('is-valid');
     }
 
     if (!validarContrasena(contrasena)) {
@@ -41,7 +56,7 @@ function validarFormulario() {
         formularioValido = false
     }
 
-    if (!validarCampo(fechaNacimiento)) {
+    if (!validarFechaNacimiento(fechaNacimiento)) {
         formularioValido = false
     }
 
@@ -53,8 +68,10 @@ function validarFormulario() {
         formularioValido = false
     }
 
-    if (!validarCampo(comuna)) {
-        formularioValido = false
+    if (pais.value === 'CL') {
+        if (!validarCampo(comuna)) {
+            formularioValido = false;
+        }
     }
 
     if (!validarCampo(calle)) {
@@ -115,6 +132,41 @@ function validarCampo(campo) {
     }
 }
 
+function validarFechaNacimiento(campo) {
+    if (validarCampo(campo)) {
+        const fechaIngresada = new Date(campo.value);
+        const hoy = new Date();
+        // Ajustar la hora a cero para comparar solo fechas
+        hoy.setHours(0,0,0,0);
+        
+        // Agregar ajuste por zona horaria a la fecha ingresada para evitar que sea el día anterior en UTC
+        const fechaIngresadaLocal = new Date(fechaIngresada.getTime() + Math.abs(fechaIngresada.getTimezoneOffset() * 60000));
+        
+        if (fechaIngresadaLocal >= hoy) {
+            campo.classList.add('is-invalid', 'alerta');
+            return false;
+        } else {
+            campo.classList.remove('is-invalid', 'alerta');
+            campo.classList.add('is-valid');
+            return true;
+        }
+    }
+    return false;
+}
+
+function manejarCambioPais(campo) {
+    validarCampo(campo);
+    const comuna = document.getElementById('selectComuna');
+    if (campo.value === 'CL') {
+        comuna.disabled = false;
+    } else {
+        comuna.disabled = true;
+        comuna.value = '';
+        comuna.classList.remove('is-invalid', 'alerta');
+        comuna.classList.remove('is-valid');
+    }
+}
+
 function validarEmail(campo) {
     if (validarCampo(campo)) {
         const regexEmail = /^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$/;
@@ -131,7 +183,7 @@ function validarEmail(campo) {
 
 function validarContrasena(campo) {
     if (validarCampo(campo)) {
-        const regexContrasena = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[$@$!%*?&])([A-Za-z\d$@$!%*?&]|[^ ]){8,15}$/;
+        const regexContrasena = /^.{6,}$/; // Al menos 6 caracteres (letras, números, símbolos)
         if (regexContrasena.test(campo.value)) {
             campo.classList.remove('is-invalid', 'alerta');
             campo.classList.add('is-valid');
@@ -145,11 +197,14 @@ function validarContrasena(campo) {
 
 function validarRepetirContrasena(campo, campo2) {
     if (validarCampo(campo)) {
-        if (campo.value === campo2.value) {
+        if (campo.value === campo2.value && validarContrasena(campo2)) {
             campo.classList.remove('is-invalid', 'alerta');
             campo.classList.add('is-valid');
             return true
-        } else { campo.classList.add('is-invalid', 'alerta'); return false }
+        } else { 
+            campo.classList.add('is-invalid', 'alerta'); 
+            return false 
+        }
     }
 }
 

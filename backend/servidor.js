@@ -37,18 +37,29 @@ const direccion = new mongoose.Schema({
 
 // Crear el MODELO de datos
 const usuario = new mongoose.Schema({
-    nombre: String,
-    email: String,
-    rut: String,
+    nombre: { type: String, required: true },
+    correo: { type: String, required: true },
+    rut: { type: String, required: true },
     telefono: String,
-    contrasena: String,
+    contrasena: { type: String, required: true },
     nacimiento: Date,
     genero: String,
-    nacionalidad: String,
-    direccion: [direccion]
+    nacionalidad: { type: String, required: true },
+    direccion: { type: direccion, required: true },
+    fechaRegistro: { type: Date, default: Date.now },
+    activo: { type: Boolean, default: true }
 });
 // Crear un OBJETO en base al MODELO usuario
 const Usuario = mongoose.model('Usuario', usuario, 'usuarios');
+
+const pedido = new mongoose.Schema({
+    codigo: String,
+    descripcion: String,
+    fecha: Date,
+    estado: String,
+    usuarioId: { type: mongoose.Schema.Types.ObjectId, ref: 'Usuario' }
+});
+const Pedido = mongoose.model('Pedido', pedido, 'pedidos');
 
 const pais = new mongoose.Schema({
     nombre: String,
@@ -63,14 +74,21 @@ const Pais = mongoose.model('Pais', pais, 'paises');
 // Crear el método para CREAR esos objetos en DB
 aplicacion.post('/guardarUsuario', async (request, response) => {
     try {
-        const { nombre, email, rut, telefono, contrasena, nacimiento, genero, nacionalidad, direccion } = request.body;
+        const { nombre, correo, rut, telefono, contrasena, nacimiento, genero, nacionalidad, direccion } = request.body;
+
+        if (nacimiento) {
+            const fechaNac = new Date(nacimiento);
+            if (fechaNac >= new Date()) {
+                return response.status(400).json({ mensaje: 'La fecha de nacimiento debe ser anterior a la actual.' });
+            }
+        }
 
         const saltRounds = 10;
         const contrasenaEncriptada = await bcrypt.hash(contrasena, saltRounds);
 
         const jsonDireccion = JSON.parse(direccion);
 
-        const nuevoUsuario = new Usuario({ nombre, email, rut, telefono, contrasena: contrasenaEncriptada, nacimiento, genero, nacionalidad, direccion: jsonDireccion });
+        const nuevoUsuario = new Usuario({ nombre, correo, rut, telefono, contrasena: contrasenaEncriptada, nacimiento, genero, nacionalidad, direccion: jsonDireccion });
 
         await nuevoUsuario.save();
         response.status(200).json({ mensaje: 'Datos almacenados correctamente.' });
@@ -124,5 +142,37 @@ aplicacion.get('/comunas', async (request, response) => {
         response.status(200).json(comunas);
     } catch (error) {
         response.status(500).json({ mensaje: 'No ha sido posible obtener los datos: ', error })
+    }
+});
+
+aplicacion.post('/pedidos', async (request, response) => {
+    try {
+        const { codigo, descripcion, fecha, estado, usuarioId } = request.body;
+        const nuevoPedido = new Pedido({ codigo, descripcion, fecha, estado, usuarioId });
+        await nuevoPedido.save();
+        response.status(200).json({ mensaje: 'Pedido almacenado correctamente.' });
+    } catch (excepcion) {
+        response.status(500).json({ mensaje: 'No se ha podido almacenar el pedido: ', excepcion });
+    }
+});
+
+aplicacion.get('/pedidos', async (request, response) => {
+    try {
+        const pedidos = await Pedido.aggregate([{
+            $lookup: {
+                from: 'usuarios',
+                localField: 'usuarioId',
+                foreignField: '_id',
+                as: 'datosUsuario'
+            }
+        }]);
+
+        if (!pedidos || pedidos.length === 0) {
+            return response.status(404).json({ mensaje: 'No se encontraron pedidos registrados.' });
+        }
+
+        response.status(200).json(pedidos);
+    } catch (error) {
+        response.status(500).json({ mensaje: 'No ha sido posible obtener los pedidos: ', error })
     }
 });

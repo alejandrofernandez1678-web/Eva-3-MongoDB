@@ -10,10 +10,11 @@ async function obtenerUsuarios() {
         console.log(usuarios);
 
         new DataTable('#tablaUsuarios',{
+            language: { url: 'https://cdn.datatables.net/plug-ins/1.13.6/i18n/es-ES.json' },
             data: usuarios,
             columns:[
                 {data:'nombre'},
-                {data:'email'},
+                {data:'correo'},
                 {data:'rut'},
                 {data:'telefono'},
                 {data:'nacimiento'},

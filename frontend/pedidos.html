@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="stylesheet" href="./css/brite.css">
+    <link rel="stylesheet" href="./css/estilos.css">
+    <link rel="shortcut icon" href="./assets/images/among_us_player_red_icon_156942.png" type="image/x-icon">
+    <link href="https://cdn.datatables.net/v/dt/dt-2.3.8/datatables.min.css" rel="stylesheet"
+        integrity="sha384-1BvCnyKidMPIGQGjvMn+w+90hHBhYJtF+R7os4NX2Abe7tSxWQadHRTSH5qb559A" crossorigin="anonymous">
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
+        crossorigin="anonymous"></script>
+    <script src="https://code.jquery.com/jquery-4.0.0.min.js"
+        integrity="sha256-OaVG6prZf4v69dPg6PhVattBXkcOWQB62pdZ3ORyrao=" crossorigin="anonymous"></script>
+    <script src="https://cdn.datatables.net/v/dt/dt-2.3.8/datatables.min.js"
+        integrity="sha384-kjkli48Tmhwhaghq0IIRm8gFmMdnihfu1ywAOyyGWYMsoZZi/6AX2fWzpsqahoFw"
+        crossorigin="anonymous"></script>
+    <script src="./scripts/pedidos.js"></script>
+
+    <title>Gestión de Pedidos</title>
+</head>
+
+<body>
+    <nav class="navbar navbar-expand-lg bg-primary" data-bs-theme="light">
+        <div class="collapse navbar-collapse">
+            <ul class="navbar-nav">
+                <li class="nav-item"><a href="./inicio.html" class="nav-link">Inicio</a></li>
+                <li class="nav-item"><a href="./formulario.html" class="nav-link">Formulario de Registro</a></li>
+                <li class="nav-item"><a href="./pedidos.html" class="nav-link">Pedidos</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="container principal">
+        <div class="row mb-4">
+            <div class="col">
+                <p class="h3">Registrar Nuevo Pedido</p>
+                <form id="registroPedido">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <label for="inputCodigo" class="form-label">Código Pedido:</label>
+                            <input type="text" name="codigo" id="inputCodigo" class="form-control" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="inputFecha" class="form-label">Fecha:</label>
+                            <input type="date" name="fecha" id="inputFecha" class="form-control" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="selectEstado" class="form-label">Estado:</label>
+                            <select name="estado" id="selectEstado" class="form-select" required>
+                                <option value="Pendiente">Pendiente</option>
+                                <option value="Completado">Completado</option>
+                                <option value="Cancelado">Cancelado</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="selectUsuario" class="form-label">Usuario Asociado:</label>
+                            <select name="usuarioId" id="selectUsuario" class="form-select" required>
+                                <option value="" selected>Cargando usuarios...</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row mt-2">
+                        <div class="col-md-9">
+                            <label for="inputDescripcion" class="form-label">Descripción:</label>
+                            <input type="text" name="descripcion" id="inputDescripcion" class="form-control" required>
+                        </div>
+                        <div class="col-md-3 d-flex align-items-end">
+                            <button type="button" class="btn btn-primary w-100" onclick="guardarPedido()">Guardar Pedido</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <hr>
+
+        <div class="row mt-4">
+            <div class="col">
+                <p class="h3">Listado de Pedidos</p>
+                <br>
+                <table id="tablaPedidos" class="display">
+                    <thead>
+                        <tr>
+                            <th>Código</th>
+                            <th>Descripción</th>
+                            <th>Fecha</th>
+                            <th>Estado</th>
+                            <th>Usuario (Nombre)</th>
+                            <th>Usuario (RUT)</th>
+                        </tr>
+                    </thead>
+                    <tfoot>
+                        <tr>
+                            <th>Código</th>
+                            <th>Descripción</th>
+                            <th>Fecha</th>
+                            <th>Estado</th>
+                            <th>Usuario (Nombre)</th>
+                            <th>Usuario (RUT)</th>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>
