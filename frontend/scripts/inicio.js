@@ -1,18 +1,25 @@
 window.onload = function () {
-    
+    obtenerUsuarios();
 };
 
 async function obtenerUsuarios() {
     try {
         const respuesta = await fetch('http://localhost:3000/usuarios');
-        const paises = await respuesta.json();
+        const usuarios = await respuesta.json();
 
-        const selectPaises = document.getElementById('selectPais');
-        Object.entries(paises).forEach(([key, pais]) => {
-            const opcion = document.createElement('option');
-            opcion.value = pais.iso2;
-            opcion.textContent = pais.nombre;
-            selectPaises.appendChild(opcion);
+        console.log(usuarios);
+
+        new DataTable('#tablaUsuarios',{
+            data: usuarios,
+            columns:[
+                {data:'nombre'},
+                {data:'email'},
+                {data:'rut'},
+                {data:'telefono'},
+                {data:'nacimiento'},
+                {data:'genero'},
+                {data:'nacionalidad'}
+            ]
         });
     } catch (error) {
         console.log('Error: ', error);

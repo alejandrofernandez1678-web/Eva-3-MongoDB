@@ -82,7 +82,15 @@ aplicacion.post('/guardarUsuario', async (request, response) => {
 // Crear método para obtener objetos desde la DB
 aplicacion.get('/usuarios', async (request, response) => {
     try {
-        const usuarios = await Usuario.find().exec();
+        const usuarios = await Usuario.aggregate([{ // Colección original que queremos consultar
+            $lookup:{
+                from:'paises', // Colección desde la que quiero agregar datos
+                localField:'nacionalidad', // CAmpo que relaciona la data de la colección agregada en la colección consultada
+                foreignField:'iso2', // Campo de la tabla agragada que tiene la información relacionada
+                as: 'paisOrigen' // Nombre dinámico que le daremos al objeto nuevo
+            }
+        }]);
+
         if (!usuarios || usuarios.length === 0) {
             return response.status(404).json({ mensaje: 'No se encontraron usuarios registrados.' });
         }
@@ -91,9 +99,7 @@ aplicacion.get('/usuarios', async (request, response) => {
     } catch (error) {
         response.status(500).json({ mensaje: 'No ha sido posible obtener los datos: ', error })
     }
-}
-
-);
+});
 
 aplicacion.get('/paises', async (request, response) => {
     try {
